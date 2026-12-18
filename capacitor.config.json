@@ -1,7 +1,7 @@
 {
   "appId": "com.elsz.signlanguage",
   "appName": "ElSöz",
-  "webDir": ".",
+  "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
     "allowMixedContent": true
