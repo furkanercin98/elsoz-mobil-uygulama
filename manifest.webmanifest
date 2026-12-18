@@ -1,0 +1,19 @@
+{
+  "name": "ElSöz - İşaret Dili Asistanı",
+  "short_name": "ElSöz",
+  "description": "Konuşmayı işaret diline dönüştüren nazik mobil deneyim.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffdf7",
+  "theme_color": "#273936",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
