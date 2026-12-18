@@ -34,6 +34,27 @@ jobs:
           mkdir -p www
           cp index.html styles.css app.js manifest.webmanifest sw.js icon.svg www/
           npx cap add android
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          text = p.read_text()
+          text = text.replace(
+              '<manifest',
+              '<manifest',
+              1
+          )
+          text = text.replace(
+              '<uses-permission',
+              '<uses-permission',
+              0
+          )
+          marker = 'xmlns:android="http://schemas.android.com/apk/res/android">'
+          if 'android.permission.RECORD_AUDIO' not in text:
+              text = text.replace(marker, marker + '\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />')
+          if 'android.permission.INTERNET' not in text:
+              text = text.replace(marker, marker + '\n    <uses-permission android:name="android.permission.INTERNET" />')
+          p.write_text(text)
+          PY
           npx cap sync android
 
       - name: Build debug APK

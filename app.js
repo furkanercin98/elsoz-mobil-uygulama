@@ -68,11 +68,37 @@ backButton.addEventListener("click", () => {
   welcomeScreen.classList.remove("hidden");
 });
 
-recordButton.addEventListener("click", () => {
-  if (!isListening) {
-    startListening();
-  } else {
-    stopListening();
+let pointerListening = false;
+
+recordButton.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  pointerListening = true;
+  if (!isListening) startListening();
+});
+
+recordButton.addEventListener("pointerup", () => {
+  if (pointerListening) {
+    pointerListening = false;
+    if (isListening) stopListening();
+  }
+});
+
+recordButton.addEventListener("pointercancel", () => {
+  pointerListening = false;
+  if (isListening) stopListening();
+});
+
+recordButton.addEventListener("pointerleave", (event) => {
+  if (event.buttons === 0 && pointerListening) {
+    pointerListening = false;
+    if (isListening) stopListening();
+  }
+});
+
+recordButton.addEventListener("click", (event) => {
+  if (event.detail === 0) {
+    if (!isListening) startListening();
+    else stopListening();
   }
 });
 
@@ -97,7 +123,7 @@ function startListening() {
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
     recognition.lang = "tr-TR";
-    recognition.continuous = true;
+    recognition.continuous = false;
     recognition.interimResults = true;
 
     recognition.onresult = (event) => {
@@ -120,12 +146,23 @@ function startListening() {
       }
     };
 
-    recognition.onerror = () => {
-      stopListening(false);
+    recognition.onerror = (event) => {
+      if (event.error === "no-speech" && isListening) return;
+      if (event.error === "aborted" && isListening) return;
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        statusText.textContent = "İzin gerekli";
+        recordHint.textContent = "Mikrofon izni ver";
+      }
     };
 
     recognition.onend = () => {
-      if (isListening) recognition.start();
+      if (isListening && recognition) {
+        try {
+          recognition.start();
+        } catch {
+          // Basılı tutma devam eder; kullanıcı kaldırdığında dinleme tamamlanır.
+        }
+      }
     };
 
     try {
